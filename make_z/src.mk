@@ -50,7 +50,8 @@ $(OUT_PATH)$(SRC_DIR)/custom_zcl/zcl_illuminance_level_sensing.o \
 $(OUT_PATH)$(SRC_DIR)/custom_zcl/zcl_dehumidification_control.o \
 $(OUT_PATH)$(SRC_DIR)/main.o \
 $(OUT_PATH)$(SRC_DIR)/sws_printf.o \
-$(OUT_PATH)$(SRC_DIR)/trigger.o
+$(OUT_PATH)$(SRC_DIR)/trigger.o \
+$(OUT_PATH)$(SRC_DIR)/sensor_ow.o
 
 #$(OUT_PATH)$(SRC_DIR)/common/firmwareEncryptChk.o \
 #$(OUT_PATH)$(SRC_DIR)/common/module_test.o \

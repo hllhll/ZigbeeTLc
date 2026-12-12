@@ -171,6 +171,9 @@ static s32 keyTimerCb(void *arg) {
  * 			keep press button 15s = Factory reset
  */
 void task_keys(void) {
+	if (g_sensorAppCtx.owBusy) { // 1-wire transaction in progress on the button pin
+		return;
+	}
 	if (g_sensorAppCtx.key_on_flag) { // event button on ?
 		if(clock_time_exceed(g_sensorAppCtx.keyPressedTime, 14900 * 1000)) { // 15 sec
 			TL_ZB_TIMER_CANCEL(&g_sensorAppCtx.timerKeyEvt);

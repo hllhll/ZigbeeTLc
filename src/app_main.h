@@ -55,6 +55,8 @@ typedef struct{
 
 	u8  linkDown;	// =1: network lost, rejoin in progress
 
+	u8	owBusy;		// =1 while a 1-wire bus transaction is in progress (button ignored)
+
 	app_linkKey_info_t tcLinkKey;
 } app_ctx_t;
 
@@ -275,6 +277,13 @@ extern const u8 SENSOR_DEVICE_CB_CLUSTER_NUM2;
 extern const zcl_specClusterInfo_t g_sensorDeviceClusterList2[];
 extern const af_simple_descriptor_t sensorDevice_simpleDesc2;
 extern zcl_MoistureAttr_t g_zcl_MoistureAttrs;
+#endif
+#if USE_SENSOR_OW
+extern const u8 SENSOR_DEVICE_CB_CLUSTER_NUM2;
+extern const zcl_specClusterInfo_t g_sensorDeviceClusterList2[];
+extern const af_simple_descriptor_t sensorDevice_simpleDesc2;
+extern zcl_temperatureAttr_t g_zcl_owTempAttrs;
+extern u32 g_zcl_owRomId;
 #endif
 
 // extern zcl_iasZoneAttr_t g_zcl_iasZoneAttrs;

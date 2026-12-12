@@ -2,6 +2,8 @@
 PROJECT_NAME ?= test
 VERSION_BIN ?=
 
+.DEFAULT_GOAL := all
+
 ZNAME?="ZigbeeTLc OTA"
 
 TEL_CHIP := $(POJECT_DEF) -DMCU_CORE_8258=1 -DEND_DEVICE=1 -DMCU_STARTUP_8258=1
@@ -174,6 +176,18 @@ LS_INCLUDE := -L$(SDK_PATH)/platform/lib -L$(SDK_PATH)/zigbee/lib/tc32 -L$(SDK_P
 -include $(MAKE_PATH)/proj.mk
 -include $(MAKE_PATH)/zigbee.mk
 #-include $(MAKE_PATH)/zbhci.mk
+
+# OTA image with the same file version as the running firmware may be installed
+# (needed to reflash a build without bumping APP_BUILD). The SDK source is
+# patched by make_z/patch_sdk_ota.py before zigbee/ota/ota.c is compiled.
+GCC_FLAGS += -DOTA_ACCEPT_SAME_FILE_VERSION=1
+
+SDK_PATCH_STAMP := $(OUT_PATH)/.sdk_ota_patch
+$(SDK_PATCH_STAMP): $(SDK_z_PATH)/zigbee/ota/ota.c
+	@mkdir -p $(OUT_PATH)
+	@$(PYTHON) $(MAKE_PATH)/patch_sdk_ota.py $(SDK_z_PATH)
+	@touch $(SDK_PATCH_STAMP)
+$(OUT_PATH)/zigbee/ota/ota.o: $(SDK_PATCH_STAMP)
 
 endif
 

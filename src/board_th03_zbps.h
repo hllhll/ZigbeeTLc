@@ -65,6 +65,12 @@ needs a fast soft-I2C clock (2 us). Segment map is the same as TH03 (board_zth03
 #define PD3_FUNC			AS_GPIO
 #define PULL_WAKEUP_SRC_PD3 PM_PIN_PULLUP_10K
 
+// External 1-wire temperature probe (DS18B20/MY18E20) on the button pin.
+// The bus is open-drain: the 10K button pull-up keeps it idle-high.
+// Button function is preserved; task_keys() is ignored while owBusy is set.
+#define USE_SENSOR_OW		1
+#define OW_PIN				GPIO_PD3
+
 // LED: none on this PCB (and PC0/PC1 must not be used, see above)
 
 // I2C Sensor (same pins as BOARD_ZBEACON2_TH01)

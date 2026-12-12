@@ -118,6 +118,11 @@ const u16 sensorDevice_inClusterList2[] =
 {
     ZCL_CLUSTER_MS_RELATIVE_HUMIDITY
 };
+#elif USE_SENSOR_OW
+const u16 sensorDevice_inClusterList2[] =
+{
+	ZCL_CLUSTER_MS_TEMPERATURE_MEASUREMENT
+};
 #endif
 
 /**
@@ -141,7 +146,7 @@ const u16 sensorDevice_outClusterList[] =
  */
 #define sensorDevice_IN_CLUSTER_NUM		(sizeof(sensorDevice_inClusterList)/sizeof(sensorDevice_inClusterList[0]))
 #define sensorDevice_OUT_CLUSTER_NUM	(sizeof(sensorDevice_outClusterList)/sizeof(sensorDevice_outClusterList[0]))
-#if (DEV_SERVICES & SERVICE_PLM)
+#if (DEV_SERVICES & SERVICE_PLM) || USE_SENSOR_OW
 #define sensorDevice_IN_CLUSTER_NUM2		(sizeof(sensorDevice_inClusterList2)/sizeof(sensorDevice_inClusterList2[0]))
 #endif
 
@@ -161,7 +166,7 @@ const af_simple_descriptor_t sensorDevice_simpleDesc =
 	(u16 *)sensorDevice_outClusterList,   	/* Application output cluster list */
 };
 
-#if (DEV_SERVICES & SERVICE_PLM)
+#if (DEV_SERVICES & SERVICE_PLM) || USE_SENSOR_OW
 const af_simple_descriptor_t sensorDevice_simpleDesc2 =
 {
 	HA_PROFILE_ID,                      	/* Application profile identifier */
@@ -385,6 +390,35 @@ const zclAttrInfo_t temperature_measurement_attrTbl[] =
 
 #define	ZCL_TEMPERATURE_MEASUREMENT_ATTR_NUM		 sizeof(temperature_measurement_attrTbl) / sizeof(zclAttrInfo_t)
 #endif
+
+#if USE_SENSOR_OW
+/* External 1-wire probe temperature on EP2, standard Temperature Measurement cluster.
+ * Custom attr 0x5000 = low 32 bits of the probe ROM ID (debug/verification aid). */
+#define ZCL_CUSTOM_ATTRID_OW_ROM_ID		0x5000
+
+zcl_temperatureAttr_t g_zcl_owTempAttrs =
+{
+	.measuredValue	= 0x8000, // invalid until a probe is read
+	.minValue 		= -5500,
+	.maxValue		= 12500,
+	.tolerance		= 0,
+};
+
+u32 g_zcl_owRomId = 0;
+
+const zclAttrInfo_t ow_temperature_attrTbl[] =
+{
+	{ ZCL_TEMPERATURE_MEASUREMENT_ATTRID_MEASUREDVALUE,      	ZCL_DATA_TYPE_INT16,    ACCESS_CONTROL_READ | ACCESS_CONTROL_REPORTABLE, (u8*)&g_zcl_owTempAttrs.measuredValue },
+	{ ZCL_TEMPERATURE_MEASUREMENT_ATTRID_MINMEASUREDVALUE,    	ZCL_DATA_TYPE_INT16,    ACCESS_CONTROL_READ, (u8*)&g_zcl_owTempAttrs.minValue },
+	{ ZCL_TEMPERATURE_MEASUREMENT_ATTRID_MAXMEASUREDVALUE,    	ZCL_DATA_TYPE_INT16,    ACCESS_CONTROL_READ, (u8*)&g_zcl_owTempAttrs.maxValue },
+	{ ZCL_TEMPERATURE_MEASUREMENT_ATTRID_TOLERANCE,       		ZCL_DATA_TYPE_UINT16,    ACCESS_CONTROL_READ | ACCESS_CONTROL_REPORTABLE, (u8*)&g_zcl_owTempAttrs.tolerance },
+	{ ZCL_CUSTOM_ATTRID_OW_ROM_ID, 								ZCL_DATA_TYPE_UINT32,  	ACCESS_CONTROL_READ, (u8*)&g_zcl_owRomId },
+
+	{ ZCL_ATTRID_GLOBAL_CLUSTER_REVISION, 	ZCL_DATA_TYPE_UINT16,  	ACCESS_CONTROL_READ,  						(u8*)&zcl_attr_global_clusterRevision},
+};
+
+#define	ZCL_OW_TEMPERATURE_ATTR_NUM		 sizeof(ow_temperature_attrTbl) / sizeof(zclAttrInfo_t)
+#endif // USE_SENSOR_OW
 
 
 #ifdef ZCL_RELATIVE_HUMIDITY
@@ -684,7 +718,16 @@ const zcl_specClusterInfo_t g_sensorDeviceClusterList2[] =
 
 const u8 SENSOR_DEVICE_CB_CLUSTER_NUM2 = (sizeof(g_sensorDeviceClusterList2)/sizeof(g_sensorDeviceClusterList2[0]));
 
-#endif // DEV_SERVICES & SERVICE_PLM
+#elif USE_SENSOR_OW
+
+const zcl_specClusterInfo_t g_sensorDeviceClusterList2[] =
+{
+	{ZCL_CLUSTER_MS_TEMPERATURE_MEASUREMENT,	MANUFACTURER_CODE_NONE, ZCL_OW_TEMPERATURE_ATTR_NUM, ow_temperature_attrTbl,	zcl_temperature_measurement_register, 	NULL}
+};
+
+const u8 SENSOR_DEVICE_CB_CLUSTER_NUM2 = (sizeof(g_sensorDeviceClusterList2)/sizeof(g_sensorDeviceClusterList2[0]));
+
+#endif // DEV_SERVICES & SERVICE_PLM / USE_SENSOR_OW
 
 
 #if NV_ENABLE

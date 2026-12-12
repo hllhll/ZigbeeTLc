@@ -51,7 +51,8 @@ $(OUT_PATH)$(SRC_DIR)/custom_zcl/zcl_dehumidification_control.o \
 $(OUT_PATH)$(SRC_DIR)/reporting.o \
 $(OUT_PATH)$(SRC_DIR)/zigbee_ble_switch.o \
 $(OUT_PATH)$(SRC_DIR)/cmd_parser.o \
-$(OUT_PATH)$(SRC_DIR)/main.o
+$(OUT_PATH)$(SRC_DIR)/main.o \
+$(OUT_PATH)$(SRC_DIR)/sensor_ow.o
 
 #$(OUT_PATH)$(SRC_DIR)/common/firmwareEncryptChk.o \
 #$(OUT_PATH)$(SRC_DIR)/app_bleCmdHandle.o \
